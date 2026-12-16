@@ -1,4 +1,6 @@
 ---
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import type { QuizDefinition, UiConfig } from '../lib/quizzes';
 
 interface Props {
@@ -11,10 +13,58 @@ interface Props {
 
 const { quiz, ui, summaryHref, logoSrc, baseUrl } = Astro.props;
 
+const FALLBACK_SVG_DATA_URI =
+  'data:image/svg+xml;utf8,' +
+  encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+      '<rect x="4" y="4" width="56" height="56" rx="14" fill="#4f46e5"/>' +
+      '<path d="M16 20c5 0 11 1.5 16 4.5 5-3 11-4.5 16-4.5v24c-5 0-11 1.5-16 4.5-5-3-11-4.5-16-4.5V20z" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round"/>' +
+      '<line x1="32" y1="24.5" x2="32" y2="48.5" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>' +
+      '</svg>'
+  );
+
+const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+const publicDir = path.join(process.cwd(), 'public');
+
+function resolveQuestionImage(rawSrc?: string): string {
+  const trimmed = typeof rawSrc === 'string' ? rawSrc.trim() : '';
+  if (!trimmed) {
+    return existsSync(path.join(publicDir, 'favicon.svg'))
+      ? `${normalizedBase}favicon.svg`
+      : FALLBACK_SVG_DATA_URI;
+  }
+  if (/^(https?:|data:|blob:)/i.test(trimmed)) {
+    return trimmed;
+  }
+  const clean = trimmed.replace(/^\/+/, '');
+  if (clean.includes('/')) {
+    return existsSync(path.join(publicDir, clean))
+      ? `${normalizedBase}${clean}`
+      : FALLBACK_SVG_DATA_URI;
+  }
+  if (existsSync(path.join(publicDir, 'images', clean))) {
+    return `${normalizedBase}images/${clean}`;
+  }
+  if (existsSync(path.join(publicDir, clean))) {
+    return `${normalizedBase}${clean}`;
+  }
+  return FALLBACK_SVG_DATA_URI;
+}
+
+const resolvedQuestions = quiz.questions.map((q) => ({
+  ...q,
+  image: resolveQuestionImage(q.image),
+}));
+
+const firstQuestion = resolvedQuestions[0];
+const initialImageSrc = firstQuestion?.image || FALLBACK_SVG_DATA_URI;
+const initialImageAlt = firstQuestion?.topic
+  ? (ui.illustrationAltWithTopic || '{topic} 插圖').replaceAll('{topic}', firstQuestion.topic)
+  : ui.illustrationAltDefault || '題目插圖';
+
 const payload = {
   ui,
-  baseUrl,
-  questions: quiz.questions,
+  questions: resolvedQuestions,
 };
 
 // Escape "<" so strings like "</script>" or "<interface>" inside JSON can never break the script tag.
@@ -57,10 +107,11 @@ const shortcutsHtml = ui.shortcutsHtml || '';
     <div class="topic-badge" id="topicBadge"></div>
   </div>
 
+  <!-- Question Text with Right-Side SVG Illustration (<= 1/3 width) -->
   <div class="question-row">
-    <div class="question-text" id="questionText"></div>
-    <div class="question-illustration" id="illustrationWrap" style="display:none;">
-      <img id="questionImage" src="" alt="" />
+    <div class="question-text" id="questionText">{firstQuestion?.question || ''}</div>
+    <div class="question-illustration" id="illustrationWrap">
+      <img id="questionImage" src={initialImageSrc} alt={initialImageAlt} />
     </div>
   </div>
 
@@ -140,14 +191,13 @@ const shortcutsHtml = ui.shortcutsHtml || '';
 
   interface QuizPayload {
     ui: UiConfig;
-    baseUrl: string;
     questions: QuizQuestion[];
   }
 
   const FALLBACK_SVG_DATA_URI =
     'data:image/svg+xml;utf8,' +
     encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 64 64">' +
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
         '<rect x="4" y="4" width="56" height="56" rx="14" fill="#4f46e5"/>' +
         '<path d="M16 20c5 0 11 1.5 16 4.5 5-3 11-4.5 16-4.5v24c-5 0-11 1.5-16 4.5-5-3-11-4.5-16-4.5V20z" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round"/>' +
         '<line x1="32" y1="24.5" x2="32" y2="48.5" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>' +
@@ -165,11 +215,10 @@ const shortcutsHtml = ui.shortcutsHtml || '';
 
   const payloadEl = document.getElementById('quiz-payload');
   if (payloadEl && payloadEl.textContent) {
-    const { ui, baseUrl, questions: originalQuestions } = JSON.parse(
+    const { ui, questions: originalQuestions } = JSON.parse(
       payloadEl.textContent
     ) as QuizPayload;
 
-    const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
     const optionLabels = ['A', 'B', 'C', 'D', 'E', 'F'];
 
     let questions: QuizQuestion[] = [...originalQuestions];
@@ -206,28 +255,9 @@ const shortcutsHtml = ui.shortcutsHtml || '';
       );
     }
 
-    function resolveImageCandidates(rawSrc: string): string[] {
-      const trimmed = rawSrc.trim();
-      if (!trimmed) return [];
-      if (/^(https?:|data:|blob:)/i.test(trimmed)) {
-        return [trimmed];
-      }
-      const clean = trimmed.replace(/^\/+/, '');
-      if (clean.includes('/')) {
-        return [`${normalizedBase}${clean}`];
-      }
-      return [`${normalizedBase}images/${clean}`, `${normalizedBase}${clean}`];
-    }
-
-    let currentImageCandidates: string[] = [];
-    let currentImageCandidateIdx = 0;
-
+    // Fallback to inline SVG if external file is not found
     questionImage.addEventListener('error', () => {
-      currentImageCandidateIdx++;
-      if (currentImageCandidateIdx < currentImageCandidates.length) {
-        questionImage.src = currentImageCandidates[currentImageCandidateIdx];
-      } else if (questionImage.dataset.fallbackApplied !== 'true') {
-        questionImage.dataset.fallbackApplied = 'true';
+      if (questionImage.src !== FALLBACK_SVG_DATA_URI) {
         questionImage.src = FALLBACK_SVG_DATA_URI;
       }
     });
@@ -280,23 +310,18 @@ const shortcutsHtml = ui.shortcutsHtml || '';
       topicBadge.textContent = q.topic || ui.defaultTopic || '一般主題';
       questionText.textContent = q.question;
 
-      const imgSrc = typeof q.image === 'string' ? q.image.trim() : '';
-      if (imgSrc) {
-        illustrationWrap.style.display = 'flex';
-        currentImageCandidates = resolveImageCandidates(imgSrc);
-        currentImageCandidateIdx = 0;
-        questionImage.dataset.fallbackApplied = 'false';
-        questionImage.src = currentImageCandidates[0] || FALLBACK_SVG_DATA_URI;
-        questionImage.alt = q.topic
-          ? formatTemplate(ui.illustrationAltWithTopic || '{topic} 插圖', { topic: q.topic })
-          : ui.illustrationAltDefault || '題目插圖';
-      } else {
-        illustrationWrap.style.display = 'none';
-        currentImageCandidates = [];
-        currentImageCandidateIdx = 0;
-        questionImage.removeAttribute('src');
-        questionImage.alt = '';
+      // Render right-side SVG illustration next to questionText from JSON `image` field
+      const imgSrc =
+        typeof q.image === 'string' && q.image.trim()
+          ? q.image.trim()
+          : FALLBACK_SVG_DATA_URI;
+      illustrationWrap.style.display = 'flex';
+      if (questionImage.getAttribute('src') !== imgSrc) {
+        questionImage.src = imgSrc;
       }
+      questionImage.alt = q.topic
+        ? formatTemplate(ui.illustrationAltWithTopic || '{topic} 插圖', { topic: q.topic })
+        : ui.illustrationAltDefault || '題目插圖';
 
       optionsContainer.innerHTML = '';
 
