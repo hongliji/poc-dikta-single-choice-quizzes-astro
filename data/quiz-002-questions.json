@@ -1,0 +1,86 @@
+[
+  {
+    "topic": "1. 網路基礎 (Network Fundamentals)",
+    "question": "下列哪一個 IPv6 位址屬於 Link-Local 位址範圍？",
+    "image": "q-002-01.svg",
+    "options": [
+      {
+        "text": "2001:db8::1",
+        "correct": false,
+        "reason": "不正確。2001:db8::/32 是文件與範例專用的 Global Unicast 位址前綴。"
+      },
+      {
+        "text": "fe80::1",
+        "correct": true,
+        "reason": "正確！IPv6 Link-Local 位址位於 fe80::/10 範圍，僅在單一區域鏈結（Link）內有效。"
+      },
+      {
+        "text": "fc00::1",
+        "correct": false,
+        "reason": "不正確。fc00::/7 是 Unique Local Address（ULA）前綴，類似 IPv4 的私有位址。"
+      },
+      {
+        "text": "ff02::1",
+        "correct": false,
+        "reason": "不正確。ff02::/16 屬於 Link-Local 範圍的 Multicast（多播）位址。"
+      }
+    ],
+    "hint": "提示：IPv6 Link-Local 位址通常以 fe80 開頭。"
+  },
+  {
+    "topic": "2. 網路存取 (Network Access)",
+    "question": "在 EtherChannel 設定中，下列哪一種 LACP 模式會「主動」發送 LACP 交涉封包來建立聚合通道？",
+    "image": "q-002-02.svg",
+    "options": [
+      {
+        "text": "passive",
+        "correct": false,
+        "reason": "不正確。passive 模式只會在收到對端 LACP 封包時才回應交涉。"
+      },
+      {
+        "text": "active",
+        "correct": true,
+        "reason": "正確！LACP 的 active 模式會主動發起 LACP 交涉，若兩端皆為 active 或一端 active、一端 passive 即可建立 EtherChannel。"
+      },
+      {
+        "text": "on",
+        "correct": false,
+        "reason": "不正確。on 模式是強制建立靜態 EtherChannel，不使用 LACP 協定交涉。"
+      },
+      {
+        "text": "desirable",
+        "correct": false,
+        "reason": "不正確。desirable 是 Cisco 專有 PAgP 的主動模式，不是 LACP。"
+      }
+    ],
+    "hint": "提示：此模式名稱直接代表「主動」發起交涉。"
+  },
+  {
+    "topic": "3. IP 連線能力 (IP Connectivity)",
+    "question": "在 OSPF 網路中，哪一個路由器 ID（Router ID）的選擇優先順序最高？",
+    "image": "q-002-03.svg",
+    "options": [
+      {
+        "text": "最高實體介面的 IPv4 位址",
+        "correct": false,
+        "reason": "不正確。若已設定手動 Router ID 或 Loopback 介面，會優先採用它們。"
+      },
+      {
+        "text": "手動透過 router-id 指令設定的 32-bit 位址",
+        "correct": true,
+        "reason": "正確！OSPF 會先採用手動設定的 `router-id`；若未手動設定，則選最高 Loopback IP；最後才選最高啟用實體介面 IP。"
+      },
+      {
+        "text": "最低 Loopback 介面的 IPv4 位址",
+        "correct": false,
+        "reason": "不正確。若無手動設定 Router ID，會選擇「最高」的 Loopback IPv4 位址。"
+      },
+      {
+        "text": "管理距離最低的路由來源位址",
+        "correct": false,
+        "reason": "不正確。OSPF Router ID 與路由管理距離無關。"
+      }
+    ],
+    "hint": "提示：明確設定的指令通常擁有最高優先權。"
+  }
+]

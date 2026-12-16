@@ -1,0 +1,31 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import QuizApp from '../../components/QuizApp.astro';
+import { getAllQuizzes, getUiConfig, type QuizDefinition } from '../../lib/quizzes';
+import { withBase } from '../../lib/paths';
+
+export function getStaticPaths() {
+  const quizzes = getAllQuizzes();
+  return quizzes.map((quiz) => ({
+    params: { slug: quiz.slug },
+    props: { quiz },
+  }));
+}
+
+interface Props {
+  quiz: QuizDefinition;
+}
+
+const { quiz } = Astro.props;
+const ui = getUiConfig();
+---
+
+<Layout title={quiz.pageTitle} description={quiz.subtitle}>
+  <QuizApp
+    quiz={quiz}
+    ui={ui}
+    summaryHref={withBase('')}
+    logoSrc={withBase('sipt-logo-svg.svg')}
+    baseUrl={withBase('')}
+  />
+</Layout>

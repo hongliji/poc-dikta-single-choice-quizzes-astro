@@ -1,0 +1,93 @@
+---
+import { getCollection, render } from 'astro:content';
+import Layout from '../layouts/Layout.astro';
+import { getAllQuizzes, getUiConfig } from '../lib/quizzes';
+import { withBase } from '../lib/paths';
+
+const ui = getUiConfig();
+const quizzes = getAllQuizzes();
+const totalQuestions = quizzes.reduce((sum, quiz) => sum + quiz.questions.length, 0);
+
+const summaryEntries = await getCollection('summary');
+const summaryEntry = summaryEntries[0];
+const renderedSummary = summaryEntry ? await render(summaryEntry) : null;
+const SummaryContent = renderedSummary?.Content;
+
+const pageTitle =
+  summaryEntry?.data.pageTitle || ui.pageTitle || '互動單選測驗總覽';
+const heading =
+  summaryEntry?.data.title || ui.defaultTitle || pageTitle;
+const subtitle =
+  summaryEntry?.data.subtitle || ui.defaultSubtitle || '';
+
+const logoSrc = withBase('sipt-logo-svg.svg');
+const logoAlt = ui.logoAlt || 'Quiz Logo';
+const startQuizLabel = ui.startQuizButton || '開始測驗 →';
+---
+
+<Layout title={pageTitle} description={subtitle}>
+  <header class="page-header">
+    <div class="portal-header-brand">
+      <img src={logoSrc} width="384" height="64" alt={logoAlt} />
+    </div>
+    <div class="header-top">
+      <div>
+        <h1>{heading}</h1>
+        {subtitle && <p>{subtitle}</p>}
+      </div>
+    </div>
+    <div class="portal-stats">
+      <span class="stat-pill">測驗回數：{quizzes.length} 回</span>
+      <span class="stat-pill">總題數：{totalQuestions} 題</span>
+    </div>
+  </header>
+
+  {SummaryContent && (
+    <section class="card summary-markdown-card" aria-label="測驗簡介">
+      <div class="markdown-body">
+        <SummaryContent />
+      </div>
+    </section>
+  )}
+
+  <section class="quiz-list-section" aria-label="所有測驗列表">
+    <h2 class="quiz-list-heading">選擇測驗題庫</h2>
+    <div class="quiz-grid">
+      {quizzes.map((quiz) => {
+        const previewTopics = quiz.topics.slice(0, 4);
+        const remainingTopicsCount = quiz.topics.length - previewTopics.length;
+        const quizHref = withBase(`quizzes/${quiz.slug}/`);
+
+        return (
+          <article class="quiz-card">
+            <div>
+              <div class="quiz-card-top">
+                <span class="quiz-id-badge">Quiz {quiz.quizId}</span>
+                <span class="quiz-count-badge">共 {quiz.questions.length} 題</span>
+              </div>
+              <h3>{quiz.title}</h3>
+              {quiz.subtitle && <p class="quiz-card-subtitle">{quiz.subtitle}</p>}
+
+              {previewTopics.length > 0 && (
+                <div class="quiz-topics-preview">
+                  {previewTopics.map((topic) => (
+                    <span class="quiz-topic-chip">{topic}</span>
+                  ))}
+                  {remainingTopicsCount > 0 && (
+                    <span class="quiz-topic-chip">+{remainingTopicsCount} 個主題</span>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div class="quiz-card-footer">
+              <a class="btn btn-primary" href={quizHref}>
+                {startQuizLabel}
+              </a>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+</Layout>

@@ -1,0 +1,282 @@
+[
+  {
+    "topic": "1. 網路基礎 (Network Fundamentals)",
+    "question": "在 OSI 參考模型中，哪一層主要負責端到端（End-to-End）的通訊可靠性、流量控制以及錯誤校正？",
+    "image": "q-001-01.svg",
+    "options": [
+      {
+        "text": "實體層 (Physical Layer)",
+        "correct": false,
+        "reason": "不正確。實體層負責將位元（Bits）透過實體媒介（如光纖、銅線）進行實際傳輸，不處理端到端的可靠性。"
+      },
+      {
+        "text": "網路層 (Network Layer)",
+        "correct": false,
+        "reason": "不正確。網路層（如 IP 協定）負責封包定址與跨網路的路徑選擇（Routing），屬於點到點（Hop-by-hop）的傳遞。"
+      },
+      {
+        "text": "傳輸層 (Transport Layer)",
+        "correct": true,
+        "reason": "正確！傳輸層（例如 TCP）提供端到端（End-to-End）的連線導向服務、流量控制（Flow Control）與可靠的資料重傳機制。"
+      },
+      {
+        "text": "資料鏈結層 (Data Link Layer)",
+        "correct": false,
+        "reason": "不正確。資料鏈結層負責同一區域網路內的節點到節點（Node-to-node）傳輸與 MAC 定址。"
+      }
+    ],
+    "hint": "提示：可以回想一下 TCP 與 UDP 是運作在哪一層，這兩者直接關係到主機應用程式之間的可靠傳輸。"
+  },
+  {
+    "topic": "2. 網路存取 (Network Access)",
+    "question": "在生成樹協定 (STP) 的運作過程中，哪一個連接埠狀態允許交換器開始聆聽並學習 MAC 位址，但還不會轉送使用者資料流量？",
+    "image": "q-001-02.svg",
+    "options": [
+      {
+        "text": "封鎖狀態 (Blocking State)",
+        "correct": false,
+        "reason": "不正確。在 Blocking 狀態下，交換器只會接收 BPDUs 且不學習 MAC 位址，也不轉送資料。"
+      },
+      {
+        "text": "傾聽狀態 (Listening State)",
+        "correct": false,
+        "reason": "不正確。在 Listening 狀態下，交換器會處理 BPDU 來決定拓撲，但還不會建立 MAC 位址表。"
+      },
+      {
+        "text": "學習狀態 (Learning State)",
+        "correct": true,
+        "reason": "正確！在 Learning 狀態下，交換器會開始讀取進來框架的來源 MAC 位址並寫入 MAC 位址表，但仍不轉送使用者資料。"
+      },
+      {
+        "text": "轉送狀態 (Forwarding State)",
+        "correct": false,
+        "reason": "不正確。在 Forwarding 狀態下，交換器不僅能學習 MAC 位址，也能正常傳送與接收使用者資料。"
+      }
+    ],
+    "hint": "提示：回想 STP 的演進順序：Blocking → Listening → Learning → Forwarding。字面上的意思已經暗示了「學習」發生在哪一個階段。"
+  },
+  {
+    "topic": "3. IP 連線能力 (IP Connectivity)",
+    "question": "在 Cisco IOS 路由器中，OSPF 協定的預設系統管理距離（Administrative Distance, AD）數值是多少？",
+    "image": "q-001-03.svg",
+    "options": [
+      {
+        "text": "90",
+        "correct": false,
+        "reason": "不正確。90 是 EIGRP (Enhanced Interior Gateway Routing Protocol) 的預設 AD 值。"
+      },
+      {
+        "text": "110",
+        "correct": true,
+        "reason": "正確！OSPF 的預設管理距離（AD）值為 110。"
+      },
+      {
+        "text": "120",
+        "correct": false,
+        "reason": "不正確。120 是 RIP (Routing Information Protocol) 的預設 AD 值。"
+      },
+      {
+        "text": "1",
+        "correct": false,
+        "reason": "不正確。1 是靜態路由（Static Route）的預設 AD 值。"
+      }
+    ],
+    "hint": "提示：常見路由協定的 AD 值：靜態路由是 1，EIGRP 是 90，OSPF 介於 EIGRP 與 RIP (120) 之間。"
+  },
+  {
+    "topic": "4. IP 服務 (IP Services)",
+    "question": "哪一種 NAT（網路位址轉譯）技術允許多個私有 IP 位址共用一個公用 IP 位址，並透過不同的來源連接埠（Source Port）來區分不同的連線？",
+    "image": "q-001-04.svg",
+    "options": [
+      {
+        "text": "靜態 NAT (Static NAT)",
+        "correct": false,
+        "reason": "不正確。Static NAT 是一種 1 對 1（One-to-One）的固定私有與公用 IP 對應關係。"
+      },
+      {
+        "text": "動態 NAT (Dynamic NAT)",
+        "correct": false,
+        "reason": "不正確。傳統動態 NAT 是從公用 IP 池中指派一個未使用的公用 IP 給私有 IP，仍是 1 對 1（取決於公用 IP 數量上限）。"
+      },
+      {
+        "text": "PAT / NAT Overload",
+        "correct": true,
+        "reason": "正確！PAT（Port Address Translation，或稱 NAT Overload）利用連接埠號碼實現多對一（Many-to-One）的公用 IP 共用。"
+      },
+      {
+        "text": "Proxy ARP",
+        "correct": false,
+        "reason": "不正確。Proxy ARP 是指一台路由器代替某個節點回答 ARP 請求，與連接埠多工轉譯無關。"
+      }
+    ],
+    "hint": "提示：家裡的路由器只有一個外部 ISP 提供的 IP，卻能讓手機、電腦同時上網，就是靠這種「超載 / 多工」技術。"
+  },
+  {
+    "topic": "5. 資訊安全基礎 (Security Fundamentals)",
+    "question": "在 AAA 安全框架中，哪一個構面（Component）負責確認「使用者或設備究竟是誰」？",
+    "image": "q-001-05.svg",
+    "options": [
+      {
+        "text": "授權 (Authorization)",
+        "correct": false,
+        "reason": "不正確。授權是在確認身份後，決定該使用者「被允許做什麼」（權限控管）。"
+      },
+      {
+        "text": "鑑別 (Authentication)",
+        "correct": true,
+        "reason": "正確！Authentication（鑑別）透過密碼、憑證或多因素驗證來確認使用者的真實身份。"
+      },
+      {
+        "text": "記帳 (Accounting)",
+        "correct": false,
+        "reason": "不正確。Accounting 負責追蹤與記錄使用者使用了多少資源、何時登入登出等稽核日誌。"
+      },
+      {
+        "text": "可用性 (Availability)",
+        "correct": false,
+        "reason": "不正確。Availability 是資安 CIA 三要素之一，不屬於 AAA 框架的組成元件。"
+      }
+    ],
+    "hint": "提示：AAA 分別代表 Authentication、Authorization、Accounting。想像你在系統登入畫面輸入帳號與密碼時，系統正在進行這三者中的哪一項？"
+  },
+  {
+    "topic": "6. IPv4 子網路切割 (IPv4 Subnetting)",
+    "question": "一個 IPv4 網路位址為 192.0.2.0/26，請問此子網路中「可用的主機（Usable Hosts）」數量最多有多少個？",
+    "image": "q-001-06.svg",
+    "options": [
+      {
+        "text": "64",
+        "correct": false,
+        "reason": "不正確。64 是總 IP 位址數（2^6），必須扣除網路位址（.0）與廣播位址（.63）。"
+      },
+      {
+        "text": "62",
+        "correct": true,
+        "reason": "正確！/26 留下 6 個主機位元（32 - 26 = 6），可用主機數為 2^6 - 2 = 64 - 2 = 62 個。"
+      },
+      {
+        "text": "30",
+        "correct": false,
+        "reason": "不正確。30 個可用主機對應的是 /27 子網路遮罩（2^5 - 2 = 30）。"
+      },
+      {
+        "text": "126",
+        "correct": false,
+        "reason": "不正確。126 個可用主機對應的是 /25 子網路遮罩（2^7 - 2 = 126）。"
+      }
+    ],
+    "hint": "提示：主機位元數 n = 32 - 26 = 6，套用公式 2^n - 2 即可算出可用主機數。"
+  },
+  {
+    "topic": "7. 虛擬區域網路 (VLAN & Trunking)",
+    "question": "在 Cisco 交換器的 802.1Q Trunk 連線上，哪一種流量在傳送時「不會」被加上 4-byte 的 802.1Q VLAN 標籤（Tag）？",
+    "image": "q-001-07.svg",
+    "options": [
+      {
+        "text": "Native VLAN 流量",
+        "correct": true,
+        "reason": "正確！802.1Q Trunk 預設不會對屬於 Native VLAN（預設為 VLAN 1）的框架加上 VLAN Tag。"
+      },
+      {
+        "text": "Voice VLAN 流量",
+        "correct": false,
+        "reason": "不正確。Voice VLAN 流量在 Trunk 上傳送時會帶有 802.1Q 標籤與 CoS 優先權標記。"
+      },
+      {
+        "text": "Management VLAN 流量",
+        "correct": false,
+        "reason": "不正確。除非將 Management VLAN 設為 Native VLAN，否則一般獨立的 Management VLAN 都會帶標籤。"
+      },
+      {
+        "text": "所有使用者資料 VLAN 流量",
+        "correct": false,
+        "reason": "不正確。一般資料 VLAN 必須加上 802.1Q Tag，接收端交換器才能識別該框架屬於哪個 VLAN。"
+      }
+    ],
+    "hint": "提示：這個 VLAN 的設計初衷是為了相容不支援 VLAN 標籤的舊型集線器或設備。"
+  },
+  {
+    "topic": "8. 無線網路 (Wireless LAN)",
+    "question": "在 Cisco 無線區域網路架構中，輕量級存取點（Lightweight AP, LAP）與無線區域網路控制器（WLC）之間使用哪一種協定來建立控制與資料通道？",
+    "image": "q-001-08.svg",
+    "options": [
+      {
+        "text": "CAPWAP",
+        "correct": true,
+        "reason": "正確！CAPWAP（Control and Provisioning of Wireless Access Points）負責在 LAP 與 WLC 之間建立控制通道（UDP 5246）與資料通道（UDP 5247）。"
+      },
+      {
+        "text": "LWAPP 僅使用 TCP 80",
+        "correct": false,
+        "reason": "不正確。LWAPP 是較早期的協定且不使用 TCP 80，現代 Cisco 架構標準為 CAPWAP。"
+      },
+      {
+        "text": "CDP",
+        "correct": false,
+        "reason": "不正確。CDP（Cisco Discovery Protocol）用於探索相鄰的 Cisco 設備資訊，並非無線隧道協定。"
+      },
+      {
+        "text": "RADIUS",
+        "correct": false,
+        "reason": "不正確。RADIUS 用於使用者或設備的 AAA 驗證伺服器通訊，並非 AP 與 WLC 的隧道協定。"
+      }
+    ],
+    "hint": "提示：這個協定的全名是 Control and Provisioning of Wireless Access Points，使用 UDP 5246 與 5247 連接埠。"
+  },
+  {
+    "topic": "9. 路由表決策 (Routing Decision)",
+    "question": "當路由器收到一個目的 IP 為 198.51.100.20 的封包，且路由表中同時存在以下四條有效路由時，路由器會優先選擇哪一條來轉送封包？",
+    "image": "q-001-09.svg",
+    "options": [
+      {
+        "text": "198.51.0.0/16 [110/20]",
+        "correct": false,
+        "reason": "不正確。雖然 OSPF AD 值為 110，但遮罩長度 /16 沒有 /24 精確。"
+      },
+      {
+        "text": "198.51.100.0/24 [120/2]",
+        "correct": true,
+        "reason": "正確！路由器永遠優先遵循「最長前綴匹配（Longest Prefix Match）」原則，/24 比 /16、/8 和 /0 都更精確，因此先比對遮罩長度而非 AD 值。"
+      },
+      {
+        "text": "198.0.0.0/8 [90/128256]",
+        "correct": false,
+        "reason": "不正確。雖然 EIGRP 的 AD 值（90）較低，但 AD 值只在「前綴長度完全相同」時才會用來比較。"
+      },
+      {
+        "text": "0.0.0.0/0 [1/0]",
+        "correct": false,
+        "reason": "不正確。0.0.0.0/0 是預設路由（Last Resort），只有在沒有任何更精確的路由匹配時才會使用。"
+      }
+    ],
+    "hint": "提示：路由器查詢路由表的第一鐵律是「最長前綴匹配（Longest Prefix Match）」，也就是子網路遮罩最長的那一條。"
+  },
+  {
+    "topic": "10. 自動化與可程式化性 (Automation & Programmability)",
+    "question": "在網路自動化與 REST API 開發中，哪一種資料序列化格式（Data Serialization Format）廣泛用於資料傳遞，並以「鍵值對（Key-Value Pairs）」與大括號 `{}`、中括號 `[]` 組織資料？",
+    "image": "q-001-10.svg",
+    "options": [
+      {
+        "text": "JSON (JavaScript Object Notation)",
+        "correct": true,
+        "reason": "正確！JSON 語法輕量、易於機器解析，使用 `{}` 表示物件鍵值對、`[]` 表示陣列，是 REST API 最主流的資料交換格式。"
+      },
+      {
+        "text": "XML (Extensible Markup Language)",
+        "correct": false,
+        "reason": "不正確。XML 使用成對的尖括號標籤（例如 `<interface>Gi0/1</interface>`），而非大括號鍵值對。"
+      },
+      {
+        "text": "YAML (YAML Ain't Markup Language)",
+        "correct": false,
+        "reason": "不正確。YAML 常用於 Ansible Playbook，主要依賴縮排（Indentation）與冒號來組織結構，而非大括號。"
+      },
+      {
+        "text": "SNMP MIB",
+        "correct": false,
+        "reason": "不正確。SNMP MIB 是管理資訊庫的樹狀 OID 結構，並非現代 REST API 的資料序列化格式。"
+      }
+    ],
+    "hint": "提示：名稱源自 JavaScript 物件表示法，幾乎所有現代 Cisco DNA Center / Meraki REST API 都預設回傳這種格式。"
+  }
+]

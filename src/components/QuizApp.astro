@@ -1,0 +1,517 @@
+---
+import type { QuizDefinition, UiConfig } from '../lib/quizzes';
+
+interface Props {
+  quiz: QuizDefinition;
+  ui: UiConfig;
+  summaryHref: string;
+  logoSrc: string;
+  baseUrl: string;
+}
+
+const { quiz, ui, summaryHref, logoSrc, baseUrl } = Astro.props;
+
+const payload = {
+  ui,
+  baseUrl,
+  questions: quiz.questions,
+};
+
+// Escape "<" so strings like "</script>" or "<interface>" inside JSON can never break the script tag.
+const safePayloadJson = JSON.stringify(payload).replace(/</g, '\\u003c');
+
+const backLabel = ui.backToSummaryLabel || '← 返回測驗總覽';
+const logoAlt = ui.logoAlt || 'Quiz Logo';
+const prevButton = ui.prevButton || '← 上一題';
+const hintButton = ui.hintButton || '💡 顯示提示 (H)';
+const nextButton = ui.nextButton || '下一題 →';
+const summaryHeading = ui.summaryHeading || '測驗完成！您的總成績';
+const restartButton = ui.restartButton || '重新測驗';
+const practiceWrongButton = ui.practiceWrongButton || '僅重練錯題';
+const reviewHeading = ui.reviewHeading || '逐題解析總覽';
+const shortcutsHtml = ui.shortcutsHtml || '';
+---
+
+<header class="page-header">
+  <div class="back-nav">
+    <a class="back-link" href={summaryHref}>{backLabel}</a>
+  </div>
+  <div class="header-top">
+    <div>
+      <h1 id="quizTitle">{quiz.title}</h1>
+      {quiz.subtitle && <p id="quizSubtitle">{quiz.subtitle}</p>}
+    </div>
+  </div>
+
+  <div class="progress-bar-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <div class="status-row">
+    <span id="progressText"></span>
+    <span id="scoreText"></span>
+  </div>
+</header>
+
+<main id="quizView" class="card">
+  <div class="topic-row">
+    <div class="topic-badge" id="topicBadge"></div>
+  </div>
+
+  <div class="question-row">
+    <div class="question-text" id="questionText"></div>
+    <div class="question-illustration" id="illustrationWrap" style="display:none;">
+      <img id="questionImage" src="" alt="" />
+    </div>
+  </div>
+
+  <div class="options" id="optionsContainer"></div>
+
+  <div class="quiz-logo-container" id="quizLogoContainer">
+    <img id="quizLogo" src={logoSrc} width="384" height="64" alt={logoAlt} />
+  </div>
+
+  <div class="hint-box" id="hintBox"></div>
+  <div class="feedback-box" id="feedbackBox"></div>
+
+  <div class="controls">
+    <div class="controls-group">
+      <button type="button" class="btn" id="prevBtn">{prevButton}</button>
+      <button type="button" class="btn" id="hintBtn">{hintButton}</button>
+    </div>
+    <div class="controls-group">
+      <button type="button" class="btn btn-primary" id="nextBtn">{nextButton}</button>
+    </div>
+  </div>
+
+  {shortcutsHtml && <div class="shortcuts" id="shortcutsText" set:html={shortcutsHtml} />}
+</main>
+
+<section id="summaryView" class="card summary-card">
+  <div class="score-banner">
+    <div id="summaryHeading">{summaryHeading}</div>
+    <div class="score-number" id="finalScore"></div>
+    <div id="scoreComment" class="score-comment"></div>
+    <div class="summary-actions">
+      <button type="button" class="btn btn-primary" id="restartBtn">{restartButton}</button>
+      <button type="button" class="btn" id="practiceWrongBtn">{practiceWrongButton}</button>
+      <a class="btn" href={summaryHref}>{backLabel}</a>
+    </div>
+  </div>
+  <h2 id="reviewHeading" class="review-heading">{reviewHeading}</h2>
+  <div id="reviewList"></div>
+</section>
+
+<script is:inline type="application/json" id="quiz-payload" set:html={safePayloadJson}></script>
+
+<script>
+  interface QuizOption {
+    text: string;
+    correct: boolean;
+    reason?: string;
+  }
+
+  interface QuizQuestion {
+    topic?: string;
+    question: string;
+    image?: string;
+    options: QuizOption[];
+    hint?: string;
+  }
+
+  interface UiConfig {
+    defaultTopic?: string;
+    illustrationAltWithTopic?: string;
+    illustrationAltDefault?: string;
+    progressTemplate?: string;
+    scoreTemplate?: string;
+    nextButton?: string;
+    finishButton?: string;
+    defaultCorrectFeedback?: string;
+    defaultWrongFeedback?: string;
+    commentHigh?: string;
+    commentMid?: string;
+    commentLow?: string;
+    unansweredLabel?: string;
+    unsetLabel?: string;
+    yourAnswerLabel?: string;
+    correctAnswerLabel?: string;
+    defaultReviewExplanation?: string;
+  }
+
+  interface QuizPayload {
+    ui: UiConfig;
+    baseUrl: string;
+    questions: QuizQuestion[];
+  }
+
+  const FALLBACK_SVG_DATA_URI =
+    'data:image/svg+xml;utf8,' +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+        '<rect x="4" y="4" width="56" height="56" rx="14" fill="#4f46e5"/>' +
+        '<path d="M16 20c5 0 11 1.5 16 4.5 5-3 11-4.5 16-4.5v24c-5 0-11 1.5-16 4.5-5-3-11-4.5-16-4.5V20z" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round"/>' +
+        '<line x1="32" y1="24.5" x2="32" y2="48.5" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>' +
+        '</svg>'
+    );
+
+  const FALLBACK_LOGO_DATA_URI =
+    'data:image/svg+xml;utf8,' +
+    encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="384" height="64" viewBox="0 0 384 64">' +
+        '<rect x="2" y="2" width="380" height="60" rx="14" fill="#cc6411"/>' +
+        '<text x="192" y="39" text-anchor="middle" fill="#ffffff" font-family="sans-serif" font-size="20" font-weight="700">Is this helpful?</text>' +
+        '</svg>'
+    );
+
+  const payloadEl = document.getElementById('quiz-payload');
+  if (payloadEl && payloadEl.textContent) {
+    const { ui, baseUrl, questions: originalQuestions } = JSON.parse(
+      payloadEl.textContent
+    ) as QuizPayload;
+
+    const normalizedBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+    const optionLabels = ['A', 'B', 'C', 'D', 'E', 'F'];
+
+    let questions: QuizQuestion[] = [...originalQuestions];
+    let currentIndex = 0;
+    let userAnswers: Array<number | null> = [];
+    let hintShown: boolean[] = [];
+
+    const topicBadge = document.getElementById('topicBadge') as HTMLDivElement;
+    const questionText = document.getElementById('questionText') as HTMLDivElement;
+    const illustrationWrap = document.getElementById('illustrationWrap') as HTMLDivElement;
+    const questionImage = document.getElementById('questionImage') as HTMLImageElement;
+    const quizLogo = document.getElementById('quizLogo') as HTMLImageElement;
+    const optionsContainer = document.getElementById('optionsContainer') as HTMLDivElement;
+    const hintBox = document.getElementById('hintBox') as HTMLDivElement;
+    const feedbackBox = document.getElementById('feedbackBox') as HTMLDivElement;
+    const prevBtn = document.getElementById('prevBtn') as HTMLButtonElement;
+    const nextBtn = document.getElementById('nextBtn') as HTMLButtonElement;
+    const hintBtn = document.getElementById('hintBtn') as HTMLButtonElement;
+    const progressText = document.getElementById('progressText') as HTMLSpanElement;
+    const scoreText = document.getElementById('scoreText') as HTMLSpanElement;
+    const progressBar = document.getElementById('progressBar') as HTMLDivElement;
+    const quizView = document.getElementById('quizView') as HTMLElement;
+    const summaryView = document.getElementById('summaryView') as HTMLElement;
+    const finalScore = document.getElementById('finalScore') as HTMLDivElement;
+    const scoreComment = document.getElementById('scoreComment') as HTMLDivElement;
+    const reviewList = document.getElementById('reviewList') as HTMLDivElement;
+    const restartBtn = document.getElementById('restartBtn') as HTMLButtonElement;
+    const practiceWrongBtn = document.getElementById('practiceWrongBtn') as HTMLButtonElement;
+
+    function formatTemplate(template: string | undefined, params: Record<string, string | number>): string {
+      return Object.keys(params).reduce(
+        (acc, key) => acc.replaceAll(`{${key}}`, String(params[key])),
+        template || ''
+      );
+    }
+
+    function resolveImageCandidates(rawSrc: string): string[] {
+      const trimmed = rawSrc.trim();
+      if (!trimmed) return [];
+      if (/^(https?:|data:|blob:)/i.test(trimmed)) {
+        return [trimmed];
+      }
+      const clean = trimmed.replace(/^\/+/, '');
+      if (clean.includes('/')) {
+        return [`${normalizedBase}${clean}`];
+      }
+      return [`${normalizedBase}images/${clean}`, `${normalizedBase}${clean}`];
+    }
+
+    let currentImageCandidates: string[] = [];
+    let currentImageCandidateIdx = 0;
+
+    questionImage.addEventListener('error', () => {
+      currentImageCandidateIdx++;
+      if (currentImageCandidateIdx < currentImageCandidates.length) {
+        questionImage.src = currentImageCandidates[currentImageCandidateIdx];
+      } else if (questionImage.dataset.fallbackApplied !== 'true') {
+        questionImage.dataset.fallbackApplied = 'true';
+        questionImage.src = FALLBACK_SVG_DATA_URI;
+      }
+    });
+
+    quizLogo.addEventListener('error', () => {
+      if (quizLogo.src !== FALLBACK_LOGO_DATA_URI) {
+        quizLogo.src = FALLBACK_LOGO_DATA_URI;
+      }
+    });
+
+    function getScore(): number {
+      let score = 0;
+      userAnswers.forEach((ansIdx, qIdx) => {
+        if (
+          ansIdx !== null &&
+          questions[qIdx]?.options[ansIdx] &&
+          questions[qIdx].options[ansIdx].correct
+        ) {
+          score++;
+        }
+      });
+      return score;
+    }
+
+    function updateHeader(): void {
+      const answeredCount = userAnswers.filter((a) => a !== null).length;
+      const pct = questions.length > 0 ? Math.round((answeredCount / questions.length) * 100) : 0;
+      progressBar.style.width = `${pct}%`;
+      progressText.textContent = formatTemplate(
+        ui.progressTemplate || '第 {current} 題 / 共 {total} 題',
+        {
+          current: currentIndex + 1,
+          total: questions.length,
+        }
+      );
+      scoreText.textContent = formatTemplate(
+        ui.scoreTemplate || '目前得分：{score} / {total}',
+        {
+          score: getScore(),
+          total: questions.length,
+        }
+      );
+    }
+
+    function renderQuestion(): void {
+      if (!questions.length) return;
+      const q = questions[currentIndex];
+      const selectedIdx = userAnswers[currentIndex];
+
+      topicBadge.textContent = q.topic || ui.defaultTopic || '一般主題';
+      questionText.textContent = q.question;
+
+      const imgSrc = typeof q.image === 'string' ? q.image.trim() : '';
+      if (imgSrc) {
+        illustrationWrap.style.display = 'flex';
+        currentImageCandidates = resolveImageCandidates(imgSrc);
+        currentImageCandidateIdx = 0;
+        questionImage.dataset.fallbackApplied = 'false';
+        questionImage.src = currentImageCandidates[0] || FALLBACK_SVG_DATA_URI;
+        questionImage.alt = q.topic
+          ? formatTemplate(ui.illustrationAltWithTopic || '{topic} 插圖', { topic: q.topic })
+          : ui.illustrationAltDefault || '題目插圖';
+      } else {
+        illustrationWrap.style.display = 'none';
+        currentImageCandidates = [];
+        currentImageCandidateIdx = 0;
+        questionImage.removeAttribute('src');
+        questionImage.alt = '';
+      }
+
+      optionsContainer.innerHTML = '';
+
+      q.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'option-btn';
+
+        if (selectedIdx !== null) {
+          btn.disabled = true;
+          if (opt.correct) {
+            btn.classList.add('correct');
+          } else if (idx === selectedIdx) {
+            btn.classList.add('wrong');
+          }
+        }
+
+        const keySpan = document.createElement('span');
+        keySpan.className = 'option-key';
+        keySpan.textContent = optionLabels[idx] || String(idx + 1);
+
+        const textSpan = document.createElement('span');
+        textSpan.textContent = opt.text;
+
+        btn.appendChild(keySpan);
+        btn.appendChild(textSpan);
+
+        btn.addEventListener('click', () => selectOption(idx));
+        optionsContainer.appendChild(btn);
+      });
+
+      if (hintShown[currentIndex] && q.hint) {
+        hintBox.textContent = q.hint;
+        hintBox.classList.add('show');
+      } else {
+        hintBox.classList.remove('show');
+      }
+
+      hintBtn.style.display = q.hint ? 'inline-flex' : 'none';
+
+      if (selectedIdx !== null) {
+        const chosen = q.options[selectedIdx];
+        const fallbackReason = chosen.correct
+          ? ui.defaultCorrectFeedback || '正確！'
+          : ui.defaultWrongFeedback || '不正確，請參考正確選項解析。';
+        feedbackBox.textContent = chosen.reason || fallbackReason;
+        feedbackBox.className = `feedback-box show ${chosen.correct ? 'correct' : 'wrong'}`;
+      } else {
+        feedbackBox.className = 'feedback-box';
+        feedbackBox.textContent = '';
+      }
+
+      prevBtn.disabled = currentIndex === 0;
+      nextBtn.textContent =
+        currentIndex === questions.length - 1
+          ? ui.finishButton || '查看總成績 ✔'
+          : ui.nextButton || '下一題 →';
+      updateHeader();
+    }
+
+    function selectOption(idx: number): void {
+      if (!questions.length) return;
+      if (idx < 0 || idx >= questions[currentIndex].options.length) return;
+      if (userAnswers[currentIndex] !== null) return;
+      userAnswers[currentIndex] = idx;
+      renderQuestion();
+    }
+
+    function toggleHint(): void {
+      if (!questions.length || !questions[currentIndex].hint) return;
+      hintShown[currentIndex] = !hintShown[currentIndex];
+      renderQuestion();
+    }
+
+    function showSummary(): void {
+      quizView.style.display = 'none';
+      summaryView.classList.add('show');
+      progressBar.style.width = '100%';
+
+      const score = getScore();
+      const total = questions.length;
+      const ratio = total > 0 ? score / total : 0;
+      finalScore.textContent = `${score} / ${total}`;
+
+      if (ratio >= 0.9) {
+        scoreComment.textContent = ui.commentHigh || '';
+      } else if (ratio >= 0.7) {
+        scoreComment.textContent = ui.commentMid || '';
+      } else {
+        scoreComment.textContent = ui.commentLow || '';
+      }
+
+      const wrongCount = questions.filter((q, idx) => {
+        const u = userAnswers[idx];
+        return u === null || !q.options[u]?.correct;
+      }).length;
+      practiceWrongBtn.style.display = wrongCount > 0 ? 'inline-flex' : 'none';
+
+      reviewList.innerHTML = '';
+      questions.forEach((q, idx) => {
+        const userAnsIdx = userAnswers[idx];
+        const correctIdx = q.options.findIndex((o) => o.correct);
+        const isCorrect = userAnsIdx === correctIdx;
+
+        const item = document.createElement('div');
+        item.className = `review-item ${isCorrect ? 'is-correct' : 'is-wrong'}`;
+
+        const userChoiceText =
+          userAnsIdx !== null
+            ? `${optionLabels[userAnsIdx] || userAnsIdx + 1}. ${q.options[userAnsIdx].text}`
+            : ui.unansweredLabel || '未作答';
+
+        const correctChoiceText =
+          correctIdx >= 0
+            ? `${optionLabels[correctIdx] || correctIdx + 1}. ${q.options[correctIdx].text}`
+            : ui.unsetLabel || '未設定';
+
+        const expText =
+          correctIdx >= 0 && q.options[correctIdx].reason
+            ? q.options[correctIdx].reason
+            : ui.defaultReviewExplanation || '請複習此題相關章節觀念。';
+
+        const qDiv = document.createElement('div');
+        qDiv.className = 'review-q';
+        qDiv.textContent = `${idx + 1}. ${q.question}`;
+
+        const metaDiv = document.createElement('div');
+        metaDiv.className = 'review-meta';
+        const yourLabel = document.createTextNode(`${ui.yourAnswerLabel || '您的答案'}：`);
+        const yourStrong = document.createElement('strong');
+        yourStrong.textContent = userChoiceText;
+        const sep = document.createTextNode(` ｜ ${ui.correctAnswerLabel || '正確答案'}：`);
+        const correctStrong = document.createElement('strong');
+        correctStrong.textContent = correctChoiceText;
+        metaDiv.append(yourLabel, yourStrong, sep, correctStrong);
+
+        const expDiv = document.createElement('div');
+        expDiv.className = 'review-exp';
+        expDiv.textContent = expText;
+
+        item.append(qDiv, metaDiv, expDiv);
+        reviewList.appendChild(item);
+      });
+    }
+
+    function resetQuizState(newQuestions?: QuizQuestion[]): void {
+      if (Array.isArray(newQuestions)) {
+        questions = newQuestions;
+      }
+      currentIndex = 0;
+      userAnswers = new Array(questions.length).fill(null);
+      hintShown = new Array(questions.length).fill(false);
+      summaryView.classList.remove('show');
+      quizView.style.display = 'block';
+      renderQuestion();
+    }
+
+    prevBtn.addEventListener('click', () => {
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener('click', () => {
+      if (currentIndex < questions.length - 1) {
+        currentIndex++;
+        renderQuestion();
+      } else {
+        showSummary();
+      }
+    });
+
+    hintBtn.addEventListener('click', toggleHint);
+
+    restartBtn.addEventListener('click', () => {
+      resetQuizState([...originalQuestions]);
+    });
+
+    practiceWrongBtn.addEventListener('click', () => {
+      const wrongQs = questions.filter((q, idx) => {
+        const u = userAnswers[idx];
+        return u === null || !q.options[u]?.correct;
+      });
+      if (wrongQs.length === 0) return;
+      resetQuizState(wrongQs.map((q) => ({ ...q })));
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (summaryView.classList.contains('show')) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+      const target = e.target as HTMLElement | null;
+      if (target && ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName)) return;
+
+      const key = e.key.toUpperCase();
+      if (/^[1-6]$/.test(key)) {
+        selectOption(parseInt(key, 10) - 1);
+      } else if (optionLabels.includes(key)) {
+        selectOption(optionLabels.indexOf(key));
+      } else if (key === 'H') {
+        toggleHint();
+      } else if (e.key === 'ArrowLeft' && currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      } else if (e.key === 'ArrowRight') {
+        if (currentIndex < questions.length - 1) {
+          currentIndex++;
+          renderQuestion();
+        } else {
+          showSummary();
+        }
+      }
+    });
+
+    resetQuizState([...originalQuestions]);
+  }
+</script>
