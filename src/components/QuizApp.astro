@@ -58,10 +58,10 @@ const shortcutsHtml = ui.shortcutsHtml || '';
   </div>
 
   <div class="question-row">
-    <div class="question-text" id="questionText"></div>
     <div class="question-illustration" id="illustrationWrap" style="display:none;">
       <img id="questionImage" src="" alt="" />
     </div>
+    <div class="question-text" id="questionText"></div>
   </div>
 
   <div class="options" id="optionsContainer"></div>
@@ -147,7 +147,7 @@ const shortcutsHtml = ui.shortcutsHtml || '';
   const FALLBACK_SVG_DATA_URI =
     'data:image/svg+xml;utf8,' +
     encodeURIComponent(
-      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">' +
+      '<svg xmlns="http://www.w3.org/2000/svg" width="72" height="72" viewBox="0 0 64 64">' +
         '<rect x="4" y="4" width="56" height="56" rx="14" fill="#4f46e5"/>' +
         '<path d="M16 20c5 0 11 1.5 16 4.5 5-3 11-4.5 16-4.5v24c-5 0-11 1.5-16 4.5-5-3-11-4.5-16-4.5V20z" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linejoin="round"/>' +
         '<line x1="32" y1="24.5" x2="32" y2="48.5" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round"/>' +
