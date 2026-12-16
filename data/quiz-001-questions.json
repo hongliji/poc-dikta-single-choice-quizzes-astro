@@ -1,282 +1,272 @@
 [
   {
-    "topic": "1. 網路基礎 (Network Fundamentals)",
-    "question": "在 OSI 參考模型中，哪一層主要負責端到端（End-to-End）的通訊可靠性、流量控制以及錯誤校正？",
-    "image": "q-001-01.svg",
+    "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
+    "question": "在軟體定義網路（SDN）架構中，將控制平面（Control Plane）從個別網路設備抽離並集中管理，主要帶來什麼核心優勢？",
     "options": [
       {
-        "text": "實體層 (Physical Layer)",
-        "correct": false,
-        "reason": "不正確。實體層負責將位元（Bits）透過實體媒介（如光纖、銅線）進行實際傳輸，不處理端到端的可靠性。"
-      },
-      {
-        "text": "網路層 (Network Layer)",
-        "correct": false,
-        "reason": "不正確。網路層（如 IP 協定）負責封包定址與跨網路的路徑選擇（Routing），屬於點到點（Hop-by-hop）的傳遞。"
-      },
-      {
-        "text": "傳輸層 (Transport Layer)",
+        "text": "網路管理員可以透過單一集中式控制器（Controller）以程式化方式統一部署與調整全網策略",
         "correct": true,
-        "reason": "正確！傳輸層（例如 TCP）提供端到端（End-to-End）的連線導向服務、流量控制（Flow Control）與可靠的資料重傳機制。"
+        "reason": "正確！SDN 將控制平面集中到 Controller，讓管理員能透過單一介面與 API 統一配置與管理整個網路，無需逐台登入設備設定。"
       },
       {
-        "text": "資料鏈結層 (Data Link Layer)",
+        "text": "徹底取代資料平面（Data Plane）硬體，所有封包轉送皆改由控制器 CPU 處理",
         "correct": false,
-        "reason": "不正確。資料鏈結層負責同一區域網路內的節點到節點（Node-to-node）傳輸與 MAC 定址。"
+        "reason": "不正確。資料平面（Data Plane）仍保留在交換器與路由器的專用 ASIC 硬體中負責高速封包轉送，控制器僅負責控制與管理決策。"
+      },
+      {
+        "text": "消除網路中所有實體光纖與銅線連接的需求",
+        "correct": false,
+        "reason": "不正確。SDN 改變的是網路的控制與管理架構，底層實體基礎設施依然需要實體線路連接。"
+      },
+      {
+        "text": "強制所有網路設備改用靜態路由，停用所有動態路由協定",
+        "correct": false,
+        "reason": "不正確。SDN 控制器可動態計算最佳路徑並下發轉送規則，並非限制只能使用靜態路由。"
       }
     ],
-    "hint": "提示：可以回想一下 TCP 與 UDP 是運作在哪一層，這兩者直接關係到主機應用程式之間的可靠傳輸。"
+    "hint": "提示：回想傳統分散式架構下每台路由器各自維護控制平面的痛點，SDN 的集中化解決了什麼問題？"
   },
   {
-    "topic": "2. 網路存取 (Network Access)",
-    "question": "在生成樹協定 (STP) 的運作過程中，哪一個連接埠狀態允許交換器開始聆聽並學習 MAC 位址，但還不會轉送使用者資料流量？",
-    "image": "q-001-02.svg",
+    "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
+    "question": "在 SDN 控制器架構中，用於連接「控制器（Controller）」與底層「網路設備（如交換器、路由器）」之間的介面稱為什麼？",
     "options": [
       {
-        "text": "封鎖狀態 (Blocking State)",
-        "correct": false,
-        "reason": "不正確。在 Blocking 狀態下，交換器只會接收 BPDUs 且不學習 MAC 位址，也不轉送資料。"
-      },
-      {
-        "text": "傾聽狀態 (Listening State)",
-        "correct": false,
-        "reason": "不正確。在 Listening 狀態下，交換器會處理 BPDU 來決定拓撲，但還不會建立 MAC 位址表。"
-      },
-      {
-        "text": "學習狀態 (Learning State)",
+        "text": "南向介面（Southbound Interface, SBI）",
         "correct": true,
-        "reason": "正確！在 Learning 狀態下，交換器會開始讀取進來框架的來源 MAC 位址並寫入 MAC 位址表，但仍不轉送使用者資料。"
+        "reason": "正確！南向介面（SBI，如 OpenFlow、NETCONF、CLI/SSH）負責控制器與底層網路設備之間的通訊與策略下發。"
       },
       {
-        "text": "轉送狀態 (Forwarding State)",
+        "text": "北向介面（Northbound Interface, NBI）",
         "correct": false,
-        "reason": "不正確。在 Forwarding 狀態下，交換器不僅能學習 MAC 位址，也能正常傳送與接收使用者資料。"
+        "reason": "不正確。北向介面（NBI，如 REST API）是控制器向上提供給應用程式或管理系統呼叫的介面。"
+      },
+      {
+        "text": "東西向介面（East-West Interface）",
+        "correct": false,
+        "reason": "不正確。東西向介面用於多個 SDN 控制器叢集之間的狀態同步與溝通。"
+      },
+      {
+        "text": "管理平面介面（Management Plane GUI）",
+        "correct": false,
+        "reason": "不正確。圖形化管理介面屬於供人類操作員使用的工具，並非控制器與設備間通訊的架構術語。"
       }
     ],
-    "hint": "提示：回想 STP 的演進順序：Blocking → Listening → Learning → Forwarding。字面上的意思已經暗示了「學習」發生在哪一個階段。"
+    "hint": "提示：在架構圖中，應用程式在最上方（北），控制器在中間，網路實體設備在最下方（南）。"
   },
   {
-    "topic": "3. IP 連線能力 (IP Connectivity)",
-    "question": "在 Cisco IOS 路由器中，OSPF 協定的預設系統管理距離（Administrative Distance, AD）數值是多少？",
-    "image": "q-001-03.svg",
+    "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
+    "question": "關於 Cisco DNA Center（現已更名為 Cisco Catalyst Center）與傳統無控制器（Traditional）園區網路管理模式的比較，下列敘述何者正確？",
     "options": [
       {
-        "text": "90",
-        "correct": false,
-        "reason": "不正確。90 是 EIGRP (Enhanced Interior Gateway Routing Protocol) 的預設 AD 值。"
-      },
-      {
-        "text": "110",
+        "text": "Cisco DNA Center 支援意圖導向網路（Intent-Based Networking），可透過範本與自動化工作流程統一配置全網設備",
         "correct": true,
-        "reason": "正確！OSPF 的預設管理距離（AD）值為 110。"
+        "reason": "正確！Cisco DNA Center 採用意圖導向網路（IBN），將高階業務意圖轉化為具體網路組態並自動化部署與驗證。"
       },
       {
-        "text": "120",
+        "text": "傳統管理模式原生支援透過 REST API 一次對上千台交換器進行零接觸佈建（PnP）",
         "correct": false,
-        "reason": "不正確。120 是 RIP (Routing Information Protocol) 的預設 AD 值。"
+        "reason": "不正確。傳統模式主要依賴逐台 CLI/SSH 設定，缺乏集中式的零接觸佈建（Plug and Play）與全網 API 編排能力。"
       },
       {
-        "text": "1",
+        "text": "Cisco DNA Center 只能管理資料中心的 Nexus 交換器，無法管理園區網路設備",
         "correct": false,
-        "reason": "不正確。1 是靜態路由（Static Route）的預設 AD 值。"
+        "reason": "不正確。Cisco DNA Center（Catalyst Center）專為企業園區（Enterprise Campus）與分支機構網路設計；資料中心則使用 Cisco ACI（APIC）。"
+      },
+      {
+        "text": "使用 Cisco DNA Center 後，交換器不再需要具備 IP 位址即可與控制器通訊",
+        "correct": false,
+        "reason": "不正確。納管設備仍需透過 IP 網路與控制器建立管理連線（如 NETCONF、SSH、HTTPS）。"
       }
     ],
-    "hint": "提示：常見路由協定的 AD 值：靜態路由是 1，EIGRP 是 90，OSPF 介於 EIGRP 與 RIP (120) 之間。"
+    "hint": "提示：想想 Cisco DNA Center 最具代表性的「意圖導向網路（IBN）」與自動化部署特色。"
   },
   {
-    "topic": "4. IP 服務 (IP Services)",
-    "question": "哪一種 NAT（網路位址轉譯）技術允許多個私有 IP 位址共用一個公用 IP 位址，並透過不同的來源連接埠（Source Port）來區分不同的連線？",
-    "image": "q-001-04.svg",
+    "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
+    "question": "在 RESTful API 架構中，如果用戶端應用程式想要「更新（修改）現有資源的部分屬性」或「完整更新現有資源」，通常會使用哪兩個 HTTP 動詞（HTTP Verbs）？",
     "options": [
       {
-        "text": "靜態 NAT (Static NAT)",
-        "correct": false,
-        "reason": "不正確。Static NAT 是一種 1 對 1（One-to-One）的固定私有與公用 IP 對應關係。"
-      },
-      {
-        "text": "動態 NAT (Dynamic NAT)",
-        "correct": false,
-        "reason": "不正確。傳統動態 NAT 是從公用 IP 池中指派一個未使用的公用 IP 給私有 IP，仍是 1 對 1（取決於公用 IP 數量上限）。"
-      },
-      {
-        "text": "PAT / NAT Overload",
+        "text": "PUT 與 PATCH",
         "correct": true,
-        "reason": "正確！PAT（Port Address Translation，或稱 NAT Overload）利用連接埠號碼實現多對一（Many-to-One）的公用 IP 共用。"
+        "reason": "正確！在 CRUD 對應中，PUT 通常用於完整替換更新資源，PATCH 則用於局部修改現有資源的特定欄位。"
       },
       {
-        "text": "Proxy ARP",
+        "text": "GET 與 HEAD",
         "correct": false,
-        "reason": "不正確。Proxy ARP 是指一台路由器代替某個節點回答 ARP 請求，與連接埠多工轉譯無關。"
+        "reason": "不正確。GET 用於讀取（Read）資源，HEAD 僅取得 HTTP 回應標頭，兩者皆不會修改伺服器上的資源。"
+      },
+      {
+        "text": "POST 與 DELETE",
+        "correct": false,
+        "reason": "不正確。POST 主要用於建立（Create）新資源，DELETE 則用於刪除（Delete）資源。"
+      },
+      {
+        "text": "OPTIONS 與 CONNECT",
+        "correct": false,
+        "reason": "不正確。OPTIONS 用於查詢伺服器支援的 HTTP 方法，CONNECT 用於建立隧道連線，皆非 CRUD 的更新操作。"
       }
     ],
-    "hint": "提示：家裡的路由器只有一個外部 ISP 提供的 IP，卻能讓手機、電腦同時上網，就是靠這種「超載 / 多工」技術。"
+    "hint": "提示：對照 CRUD（Create, Read, Update, Delete）：Create 是 POST，Read 是 GET，Delete 是 DELETE，那麼 Update 對應哪兩個？"
   },
   {
-    "topic": "5. 資訊安全基礎 (Security Fundamentals)",
-    "question": "在 AAA 安全框架中，哪一個構面（Component）負責確認「使用者或設備究竟是誰」？",
-    "image": "q-001-05.svg",
+    "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
+    "question": "當用戶端發送一個 REST API 請求並成功在伺服器上「建立了一筆新資源（例如新增一個 VLAN 或策略）」時，伺服器最常回傳哪一個 HTTP 狀態碼？",
     "options": [
       {
-        "text": "授權 (Authorization)",
-        "correct": false,
-        "reason": "不正確。授權是在確認身份後，決定該使用者「被允許做什麼」（權限控管）。"
-      },
-      {
-        "text": "鑑別 (Authentication)",
+        "text": "201 Created",
         "correct": true,
-        "reason": "正確！Authentication（鑑別）透過密碼、憑證或多因素驗證來確認使用者的真實身份。"
+        "reason": "正確！HTTP 201 Created 表示請求已成功處理，並且在伺服器上建立了一個新的資源。"
       },
       {
-        "text": "記帳 (Accounting)",
+        "text": "401 Unauthorized",
         "correct": false,
-        "reason": "不正確。Accounting 負責追蹤與記錄使用者使用了多少資源、何時登入登出等稽核日誌。"
+        "reason": "不正確。401 Unauthorized 表示請求缺乏有效的身份驗證憑證（Authentication 失敗）。"
       },
       {
-        "text": "可用性 (Availability)",
+        "text": "404 Not Found",
         "correct": false,
-        "reason": "不正確。Availability 是資安 CIA 三要素之一，不屬於 AAA 框架的組成元件。"
+        "reason": "不正確。404 Not Found 表示伺服器找不到請求的 URI 路徑或目標資源。"
+      },
+      {
+        "text": "503 Service Unavailable",
+        "correct": false,
+        "reason": "不正確。503 屬於伺服器端錯誤，表示伺服器目前暫時無法處理請求（如過載或維護中）。"
       }
     ],
-    "hint": "提示：AAA 分別代表 Authentication、Authorization、Accounting。想像你在系統登入畫面輸入帳號與密碼時，系統正在進行這三者中的哪一項？"
+    "hint": "提示：2xx 代表成功，其中 200 是一般成功（OK），而代表「已建立新資源」的是 20x 哪一個數字？"
   },
   {
-    "topic": "6. IPv4 子網路切割 (IPv4 Subnetting)",
-    "question": "一個 IPv4 網路位址為 192.0.2.0/26，請問此子網路中「可用的主機（Usable Hosts）」數量最多有多少個？",
-    "image": "q-001-06.svg",
+    "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
+    "question": "在組態管理工具（Configuration Management Tools）的比較中，下列關於 Ansible、Puppet 與 Chef 的描述哪一項是正確的？",
     "options": [
       {
-        "text": "64",
-        "correct": false,
-        "reason": "不正確。64 是總 IP 位址數（2^6），必須扣除網路位址（.0）與廣播位址（.63）。"
-      },
-      {
-        "text": "62",
+        "text": "Ansible 採用無代理程式（Agentless）架構，主要透過 SSH 連線至網路設備執行推送（Push）組態變更",
         "correct": true,
-        "reason": "正確！/26 留下 6 個主機位元（32 - 26 = 6），可用主機數為 2^6 - 2 = 64 - 2 = 62 個。"
+        "reason": "正確！Ansible 不需要在被管理的 Cisco 路由器或交換器上安裝 Agent，直接透過控制節點以 SSH 或 API 推送設定。"
       },
       {
-        "text": "30",
+        "text": "Ansible 必須在每台 Cisco 交換器上安裝專屬的 Python Agent 才能運作",
         "correct": false,
-        "reason": "不正確。30 個可用主機對應的是 /27 子網路遮罩（2^5 - 2 = 30）。"
+        "reason": "不正確。Ansible 是 Agentless（無代理）工具，這也是它特別適合網路設備自動化的主因之一。"
       },
       {
-        "text": "126",
+        "text": "Puppet 與 Chef 預設採用無代理程式架構，且全部使用 YAML 編寫組態檔",
         "correct": false,
-        "reason": "不正確。126 個可用主機對應的是 /25 子網路遮罩（2^7 - 2 = 126）。"
+        "reason": "不正確。Puppet 與 Chef 傳統上屬於 Agent-based（需安裝代理程式）且採用拉取（Pull）模式，並使用基於 Ruby 的 DSL 語法。"
+      },
+      {
+        "text": "Ansible Playbook 必須使用 XML 格式編寫，不支援 YAML",
+        "correct": false,
+        "reason": "不正確。Ansible Playbook 正是以人類易讀的 YAML 格式編寫。"
       }
     ],
-    "hint": "提示：主機位元數 n = 32 - 26 = 6，套用公式 2^n - 2 即可算出可用主機數。"
+    "hint": "提示：Cisco 網路設備通常無法隨意安裝第三方常駐程式，因此哪一種「無代理（Agentless）」工具在網路自動化中最受歡迎？"
   },
   {
-    "topic": "7. 虛擬區域網路 (VLAN & Trunking)",
-    "question": "在 Cisco 交換器的 802.1Q Trunk 連線上，哪一種流量在傳送時「不會」被加上 4-byte 的 802.1Q VLAN 標籤（Tag）？",
-    "image": "q-001-07.svg",
+    "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
+    "question": "下列哪一段程式碼片段符合合法的 JSON（JavaScript Object Notation）語法格式？",
     "options": [
       {
-        "text": "Native VLAN 流量",
+        "text": "{\"interface\": \"GigabitEthernet0/1\", \"enabled\": true, \"vlan\": 10}",
         "correct": true,
-        "reason": "正確！802.1Q Trunk 預設不會對屬於 Native VLAN（預設為 VLAN 1）的框架加上 VLAN Tag。"
+        "reason": "正確！JSON 要求物件使用大括號 `{}` 包覆，鍵名（Key）與字串值必須使用雙引號 `\"\"`，布林值 `true` 與數字 `10` 則不加引號。"
       },
       {
-        "text": "Voice VLAN 流量",
+        "text": "{'interface': 'GigabitEthernet0/1', 'enabled': True, 'vlan': 10}",
         "correct": false,
-        "reason": "不正確。Voice VLAN 流量在 Trunk 上傳送時會帶有 802.1Q 標籤與 CoS 優先權標記。"
+        "reason": "不正確。這是 Python 字典（Dictionary）的寫法，JSON 標準不允許單引號，且布林值必須小寫（true 而非 True）。"
       },
       {
-        "text": "Management VLAN 流量",
+        "text": "<interface><name>GigabitEthernet0/1</name><vlan>10</vlan></interface>",
         "correct": false,
-        "reason": "不正確。除非將 Management VLAN 設為 Native VLAN，否則一般獨立的 Management VLAN 都會帶標籤。"
+        "reason": "不正確。這是 XML（Extensible Markup Language）的標籤語法，並非 JSON。"
       },
       {
-        "text": "所有使用者資料 VLAN 流量",
+        "text": "interface: GigabitEthernet0/1\nenabled: true\nvlan: 10",
         "correct": false,
-        "reason": "不正確。一般資料 VLAN 必須加上 802.1Q Tag，接收端交換器才能識別該框架屬於哪個 VLAN。"
+        "reason": "不正確。這是 YAML 格式的鍵值對寫法，並非 JSON。"
       }
     ],
-    "hint": "提示：這個 VLAN 的設計初衷是為了相容不支援 VLAN 標籤的舊型集線器或設備。"
+    "hint": "提示：注意 JSON 的嚴格語法規定：鍵（Key）必須用「雙引號」，且布林值為全小寫。"
   },
   {
-    "topic": "8. 無線網路 (Wireless LAN)",
-    "question": "在 Cisco 無線區域網路架構中，輕量級存取點（Lightweight AP, LAP）與無線區域網路控制器（WLC）之間使用哪一種協定來建立控制與資料通道？",
-    "image": "q-001-08.svg",
+    "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
+    "question": "在 REST API 身份驗證機制中，許多現代控制器（如 Cisco DNA Center）會先讓用戶端用帳號密碼向驗證端點取得一組臨時字串，後續請求再將其放入 HTTP Header（如 `X-Auth-Token` 或 `Authorization: Bearer`）中，這種機制稱為什麼？",
     "options": [
       {
-        "text": "CAPWAP",
+        "text": "權杖驗證（Token-Based Authentication）",
         "correct": true,
-        "reason": "正確！CAPWAP（Control and Provisioning of Wireless Access Points）負責在 LAP 與 WLC 之間建立控制通道（UDP 5246）與資料通道（UDP 5247）。"
+        "reason": "正確！Token-Based Authentication 先透過登入取得有時效性的 Token，後續 API 呼叫只需攜帶該 Token，避免每次傳輸明文帳密。"
       },
       {
-        "text": "LWAPP 僅使用 TCP 80",
+        "text": "無驗證開放存取（Unauthenticated Access）",
         "correct": false,
-        "reason": "不正確。LWAPP 是較早期的協定且不使用 TCP 80，現代 Cisco 架構標準為 CAPWAP。"
+        "reason": "不正確。無驗證模式不需要任何憑證或 Token 即可存取，企業級網路控制器不會採用此方式。"
       },
       {
-        "text": "CDP",
+        "text": "SNMPv1 社群字串（Community String）",
         "correct": false,
-        "reason": "不正確。CDP（Cisco Discovery Protocol）用於探索相鄰的 Cisco 設備資訊，並非無線隧道協定。"
+        "reason": "不正確。Community String 是傳統 SNMP 協定的驗證方式，並非 RESTful HTTP API 的驗證機制。"
       },
       {
-        "text": "RADIUS",
+        "text": "實體序列埠控制台鎖定（Console Line Password）",
         "correct": false,
-        "reason": "不正確。RADIUS 用於使用者或設備的 AAA 驗證伺服器通訊，並非 AP 與 WLC 的隧道協定。"
+        "reason": "不正確。Console 密碼僅用於實體序列埠本機登入，與網路 REST API 無關。"
       }
     ],
-    "hint": "提示：這個協定的全名是 Control and Provisioning of Wireless Access Points，使用 UDP 5246 與 5247 連接埠。"
+    "hint": "提示：想像你去遊樂園先在售票口換取一張「手環/憑證」，之後進每個設施只要出示該憑證即可。"
   },
   {
-    "topic": "9. 路由表決策 (Routing Decision)",
-    "question": "當路由器收到一個目的 IP 為 198.51.100.20 的封包，且路由表中同時存在以下四條有效路由時，路由器會優先選擇哪一條來轉送封包？",
-    "image": "q-001-09.svg",
+    "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
+    "question": "觀察以下這段資料格式：\n---\n- hosts: routers\n  tasks:\n    - name: Configure NTP server\n      ios_config:\n        lines:\n          - ntp server 10.1.1.1\n請問這是哪一種資料序列化格式？",
     "options": [
       {
-        "text": "198.51.0.0/16 [110/20]",
-        "correct": false,
-        "reason": "不正確。雖然 OSPF AD 值為 110，但遮罩長度 /16 沒有 /24 精確。"
-      },
-      {
-        "text": "198.51.100.0/24 [120/2]",
+        "text": "YAML",
         "correct": true,
-        "reason": "正確！路由器永遠優先遵循「最長前綴匹配（Longest Prefix Match）」原則，/24 比 /16、/8 和 /0 都更精確，因此先比對遮罩長度而非 AD 值。"
+        "reason": "正確！檔案開頭常見 `---`，使用空格縮排（Indentation）表示階層、連字號 `-` 表示列表項目，是標準的 YAML 格式（常用於 Ansible）。"
       },
       {
-        "text": "198.0.0.0/8 [90/128256]",
+        "text": "JSON",
         "correct": false,
-        "reason": "不正確。雖然 EIGRP 的 AD 值（90）較低，但 AD 值只在「前綴長度完全相同」時才會用來比較。"
+        "reason": "不正確。JSON 使用大括號 `{}` 與中括號 `[]` 定義結構，不使用 `---` 與縮排階層。"
       },
       {
-        "text": "0.0.0.0/0 [1/0]",
+        "text": "XML",
         "correct": false,
-        "reason": "不正確。0.0.0.0/0 是預設路由（Last Resort），只有在沒有任何更精確的路由匹配時才會使用。"
+        "reason": "不正確。XML 使用成對的 `<tag>...</tag>` 尖括號標記資料。"
+      },
+      {
+        "text": "CSV",
+        "correct": false,
+        "reason": "不正確。CSV 是逗號分隔的純平面表格資料，不支援多層級的任務結構。"
       }
     ],
-    "hint": "提示：路由器查詢路由表的第一鐵律是「最長前綴匹配（Longest Prefix Match）」，也就是子網路遮罩最長的那一條。"
+    "hint": "提示：這種格式強調人類可讀性，靠空格縮排與短橫線 `-` 來組織階層，是 Ansible Playbook 的預設語言。"
   },
   {
-    "topic": "10. 自動化與可程式化性 (Automation & Programmability)",
-    "question": "在網路自動化與 REST API 開發中，哪一種資料序列化格式（Data Serialization Format）廣泛用於資料傳遞，並以「鍵值對（Key-Value Pairs）」與大括號 `{}`、中括號 `[]` 組織資料？",
-    "image": "q-001-10.svg",
+    "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
+    "question": "在資料平面（Data Plane）、控制平面（Control Plane）與管理平面（Management Plane）的三層分工中，下列哪一項功能屬於「控制平面（Control Plane）」的職責？",
     "options": [
       {
-        "text": "JSON (JavaScript Object Notation)",
+        "text": "執行 OSPF 路由協定運算以建立與維護路由表（Routing Table）",
         "correct": true,
-        "reason": "正確！JSON 語法輕量、易於機器解析，使用 `{}` 表示物件鍵值對、`[]` 表示陣列，是 REST API 最主流的資料交換格式。"
+        "reason": "正確！控制平面負責決定封包該往哪裡送（如路由協定運算、STP 拓撲計算、ARP 解析），並將結果寫入轉送表。"
       },
       {
-        "text": "XML (Extensible Markup Language)",
+        "text": "依據 CEF（Cisco Express Forwarding）轉送資訊庫將封包從輸入介面轉送到輸出介面",
         "correct": false,
-        "reason": "不正確。XML 使用成對的尖括號標籤（例如 `<interface>Gi0/1</interface>`），而非大括號鍵值對。"
+        "reason": "不正確。依據既有的轉送表實際搬運與轉送使用者資料封包，屬於資料平面（Data Plane / Forwarding Plane）的職責。"
       },
       {
-        "text": "YAML (YAML Ain't Markup Language)",
+        "text": "透過 SSH、SNMP 或 Syslog 監控設備運作狀態與修改系統設定",
         "correct": false,
-        "reason": "不正確。YAML 常用於 Ansible Playbook，主要依賴縮排（Indentation）與冒號來組織結構，而非大括號。"
+        "reason": "不正確。管理員或網管系統對設備進行設定、監控與日誌收集，屬於管理平面（Management Plane）的職責。"
       },
       {
-        "text": "SNMP MIB",
+        "text": "對進來的乙太網路框架執行 CRC 校驗並從實體埠送出電子訊號",
         "correct": false,
-        "reason": "不正確。SNMP MIB 是管理資訊庫的樹狀 OID 結構，並非現代 REST API 的資料序列化格式。"
+        "reason": "不正確。底層封包接收、校驗與實體訊號發送屬於資料平面（Data Plane）的硬體處理範疇。"
       }
     ],
-    "hint": "提示：名稱源自 JavaScript 物件表示法，幾乎所有現代 Cisco DNA Center / Meraki REST API 都預設回傳這種格式。"
+    "hint": "提示：可以把「資料平面」想成高速公路上行駛的車輛，而決定哪條路通暢、畫設路標指引方向的「交通指揮大腦」就是哪個平面？"
   }
 ]
