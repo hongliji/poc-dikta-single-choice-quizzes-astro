@@ -58,6 +58,7 @@
   {
     "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
     "question": "關於 Cisco DNA Center（現已更名為 Cisco Catalyst Center）與傳統無控制器（Traditional）園區網路管理模式的比較，下列敘述何者正確？",
+    "image": "q-002-01.svg",
     "options": [
       {
         "text": "Cisco DNA Center 支援意圖導向網路（Intent-Based Networking），可透過範本與自動化工作流程統一配置全網設備",
@@ -85,6 +86,7 @@
   {
     "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
     "question": "在 RESTful API 架構中，如果用戶端應用程式想要「更新（修改）現有資源的部分屬性」或「完整更新現有資源」，通常會使用哪兩個 HTTP 動詞（HTTP Verbs）？",
+    "image": "q-002-01.svg",
     "options": [
       {
         "text": "PUT 與 PATCH",
@@ -112,6 +114,7 @@
   {
     "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
     "question": "當用戶端發送一個 REST API 請求並成功在伺服器上「建立了一筆新資源（例如新增一個 VLAN 或策略）」時，伺服器最常回傳哪一個 HTTP 狀態碼？",
+    "image": "q-002-01.svg",
     "options": [
       {
         "text": "201 Created",
@@ -139,6 +142,7 @@
   {
     "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
     "question": "在組態管理工具（Configuration Management Tools）的比較中，下列關於 Ansible、Puppet 與 Chef 的描述哪一項是正確的？",
+    "image": "q-002-01.svg",
     "options": [
       {
         "text": "Ansible 採用無代理程式（Agentless）架構，主要透過 SSH 連線至網路設備執行推送（Push）組態變更",
@@ -166,6 +170,7 @@
   {
     "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
     "question": "下列哪一段程式碼片段符合合法的 JSON（JavaScript Object Notation）語法格式？",
+    "image": "q-002-01.svg",
     "options": [
       {
         "text": "{\"interface\": \"GigabitEthernet0/1\", \"enabled\": true, \"vlan\": 10}",
@@ -193,6 +198,7 @@
   {
     "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
     "question": "在 REST API 身份驗證機制中，許多現代控制器（如 Cisco DNA Center）會先讓用戶端用帳號密碼向驗證端點取得一組臨時字串，後續請求再將其放入 HTTP Header（如 `X-Auth-Token` 或 `Authorization: Bearer`）中，這種機制稱為什麼？",
+    "image": "q-002-01.svg",
     "options": [
       {
         "text": "權杖驗證（Token-Based Authentication）",
@@ -220,6 +226,7 @@
   {
     "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
     "question": "觀察以下這段資料格式：\n---\n- hosts: routers\n  tasks:\n    - name: Configure NTP server\n      ios_config:\n        lines:\n          - ntp server 10.1.1.1\n請問這是哪一種資料序列化格式？",
+    "image": "q-002-01.svg",
     "options": [
       {
         "text": "YAML",
@@ -247,6 +254,7 @@
   {
     "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
     "question": "在資料平面（Data Plane）、控制平面（Control Plane）與管理平面（Management Plane）的三層分工中，下列哪一項功能屬於「控制平面（Control Plane）」的職責？",
+    "image": "q-002-01.svg",
     "options": [
       {
         "text": "執行 OSPF 路由協定運算以建立與維護路由表（Routing Table）",
