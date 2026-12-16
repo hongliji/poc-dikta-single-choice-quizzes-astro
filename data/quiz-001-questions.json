@@ -2,6 +2,7 @@
   {
     "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
     "question": "在軟體定義網路（SDN）架構中，將控制平面（Control Plane）從個別網路設備抽離並集中管理，主要帶來什麼核心優勢？",
+    "image": "q-002-01.svg",
     "options": [
       {
         "text": "網路管理員可以透過單一集中式控制器（Controller）以程式化方式統一部署與調整全網策略",
@@ -29,6 +30,7 @@
   {
     "topic": "6.0 自動化與可程式化性 (Automation & Programmability)",
     "question": "在 SDN 控制器架構中，用於連接「控制器（Controller）」與底層「網路設備（如交換器、路由器）」之間的介面稱為什麼？",
+    "image": "q-002-01.svg",
     "options": [
       {
         "text": "南向介面（Southbound Interface, SBI）",
